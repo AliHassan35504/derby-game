@@ -236,6 +236,8 @@ func _spawn_car(car_name: String, color: Color, spawn: Transform3D) -> DerbyCar:
 	car.hop_multiplier = map.hop_multiplier
 	car.grip_multiplier = map.grip_multiplier
 	add_child(car)
+	if map.night:
+		CarVisuals.set_lights(car, true)
 	car.eliminated.connect(_on_car_eliminated)
 	car.hit.connect(_on_car_hit)
 	cars.append(car)
