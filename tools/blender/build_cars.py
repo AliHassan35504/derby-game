@@ -59,6 +59,18 @@ def build_style(style):
 	return cb, body, glass, markers, extra, wheel
 
 
+def slim(objs, angle_deg):
+	"""Merges flat, coplanar faces (planar decimate). Keeps the silhouette and
+	shading but cuts vertex count, which keeps the build download small."""
+	for o in objs:
+		if o.type != "MESH" or angle_deg <= 0.0:
+			continue
+		m = o.modifiers.new("slim", "DECIMATE")
+		m.decimate_type = "DISSOLVE"
+		m.angle_limit = math.radians(angle_deg)
+		m.delimit = {"NORMAL", "MATERIAL", "SHARP"}
+
+
 def export(objs, path):
 	for o in bpy.context.scene.objects:
 		o.select_set(False)
@@ -94,6 +106,7 @@ def main():
 	ap.add_argument("--no-export", action="store_true")
 	ap.add_argument("--debug-normals", action="store_true")
 	ap.add_argument("--res", default="640x400")
+	ap.add_argument("--slim", type=float, default=2.0, help="planar decimate angle in degrees, 0 to keep every face")
 	argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 	args = ap.parse_args(argv)
 	styles = [s for s in args.only.split(",") if s] or STYLES
@@ -114,6 +127,7 @@ def main():
 			empties.append(e)
 		all_body = [body] + glass + extra + empties
 		core.bake_to_blender(all_body + wheel)
+		slim(all_body + wheel, args.slim)
 		if not args.no_export:
 			export(all_body, os.path.join(OUT_DIR, style + ".glb"))
 			export(wheel, os.path.join(OUT_DIR, style + "_wheel.glb"))
