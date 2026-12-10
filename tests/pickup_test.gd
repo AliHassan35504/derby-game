@@ -156,6 +156,9 @@ func _physics_process(delta: float) -> bool:
 			_expect(p != null, "an active SHOCKWAVE pickup")
 			if p:
 				var side := Vector3(p.global_position.x, 0, p.global_position.z).normalized()
+				if side.is_zero_approx():
+					# The hub pad sits at the map centre: any side will do.
+					side = Vector3.RIGHT
 				_place(b, p.centre() + side.cross(Vector3.UP) * 4.0 + Vector3.UP * 0.2)
 				_pending = p
 			wait = 20
