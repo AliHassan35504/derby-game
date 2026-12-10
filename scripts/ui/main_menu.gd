@@ -7,7 +7,7 @@ signal championship_requested
 signal quick_race_requested(map_index: int)
 signal settings_changed
 
-const VERSION := "v0.3"
+const VERSION := "v0.4.0"
 
 ## Returns the maps as [{"name", "car", "rule"}]; called the first time the
 ## map list is needed, since it takes a moment.
